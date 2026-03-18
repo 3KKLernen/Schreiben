@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SchreibCoach — Dein Schreibbegleiter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p1:#6366f1;--p1l:rgba(99,102,241,0.12);
+  --p2:#8b5cf6;--p2l:rgba(139,92,246,0.12);
+  --g1:#10b981;--g1l:rgba(16,185,129,0.12);
+  --g2:#f59e0b;--g2l:rgba(245,158,11,0.12);
+  --g3:#ef4444;--g3l:rgba(239,68,68,0.12);
+  --g4:#3b82f6;--g4l:rgba(59,130,246,0.12);
+  --g5:#ec4899;--g5l:rgba(236,72,153,0.12);
+  --bg:#0a0e1a;--bg2:#0f1528;--bg3:#141c33;
+  --card:rgba(255,255,255,0.035);--cb:rgba(255,255,255,0.07);
+  --text:#e8edf5;--muted:rgba(232,237,245,0.5);--faint:rgba(232,237,245,0.18);
+  --radius:18px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:#0a0e1a;color:#e8edf5;font-family:'Outfit',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse 60% 50% at 20% 10%,rgba(99,102,241,0.08),transparent 60%),
+             radial-gradient(ellipse 50% 40% at 80% 90%,rgba(139,92,246,0.06),transparent 60%);
+  pointer-events:none;z-index:0;}
+
+/* ── TOP BAR ── */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 20px;background:rgba(10,14,26,0.92);
+  backdrop-filter:blur(16px);border-bottom:1px solid var(--cb);}
+.logo{font-family:'Playfair Display',serif;font-size:20px;font-weight:900;
+  background:linear-gradient(135deg,var(--p1),var(--p2),var(--g1));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.topbar-right{display:flex;gap:8px;align-items:center;}
+.mode-pill{padding:5px 12px;border-radius:100px;font-size:11px;font-weight:600;
+  border:1.5px solid var(--cb);background:transparent;color:var(--muted);
+  cursor:pointer;transition:all 0.2s;font-family:'Outfit',sans-serif;}
+.mode-pill.active{border-color:var(--p1);color:var(--p1);background:var(--p1l);}
+
+/* ── LAYOUT ── */
+.app{padding-top:56px;min-height:100vh;position:relative;z-index:1;}
+.container{max-width:800px;margin:0 auto;padding:24px 20px 120px;}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--cb);border-radius:var(--radius);padding:28px 24px;margin-bottom:20px;}
+.card-glow{box-shadow:0 0 60px rgba(99,102,241,0.06);}
+
+/* ── FORM ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.form-field input,.form-field select,.form-field textarea{width:100%;background:rgba(255,255,255,0.05);
+  border:1.5px solid var(--cb);border-radius:12px;padding:11px 14px;color:var(--text);
+  font-size:14px;font-family:'Outfit',sans-serif;outline:none;transition:border-color 0.2s;}
+.form-field input:focus,.form-field select:focus,.form-field textarea:focus{border-color:var(--p1);}
+.form-field input::placeholder,.form-field textarea::placeholder{color:var(--faint);}
+.form-field select{appearance:none;cursor:pointer;}
+.form-label{font-size:11px;font-weight:600;color:var(--muted);margin-bottom:5px;letter-spacing:0.5px;}
+
+/* ── PILLS / CHIPS ── */
+.pill-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+.pill{padding:9px 18px;border-radius:100px;font-size:13px;font-weight:600;
+  border:1.5px solid var(--cb);background:transparent;color:var(--muted);
+  cursor:pointer;transition:all 0.25s;font-family:'Outfit',sans-serif;}
+.pill:hover{border-color:rgba(255,255,255,0.2);color:var(--text);}
+.pill.active{border-color:var(--p1);color:var(--p1);background:var(--p1l);}
+.pill.c-green.active{border-color:var(--g1);color:var(--g1);background:var(--g1l);}
+.pill.c-amber.active{border-color:var(--g2);color:var(--g2);background:var(--g2l);}
+.pill.c-red.active{border-color:var(--g3);color:var(--g3);background:var(--g3l);}
+.pill.c-blue.active{border-color:var(--g4);color:var(--g4);background:var(--g4l);}
+.pill.c-pink.active{border-color:var(--g5);color:var(--g5);background:var(--g5l);}
+
+/* ── SECTION TITLES ── */
+.sec-title{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--cb);}
+
+/* ── PHASE PROGRESS ── */
+.phases{display:flex;gap:4px;margin-bottom:20px;}
+.phase-dot{flex:1;height:6px;border-radius:3px;background:var(--cb);transition:background 0.3s;}
+.phase-dot.done{background:var(--g1);}
+.phase-dot.now{background:var(--p1);box-shadow:0 0 10px rgba(99,102,241,0.4);}
+.phase-labels{display:flex;justify-content:space-between;margin-bottom:16px;}
+.phase-lbl{font-size:9px;font-weight:600;letter-spacing:0.5px;color:var(--faint);text-align:center;flex:1;}
+.phase-lbl.now{color:var(--p1);}
+.phase-lbl.done{color:var(--g1);}
+
+/* ── CHAT ── */
+.chat-area{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;max-height:400px;overflow-y:auto;padding:4px 0;}
+.chat-msg{padding:10px 14px;border-radius:14px;max-width:85%;font-size:13.5px;line-height:1.7;animation:fadeUp 0.25s;}
+.chat-msg.coach{align-self:flex-start;background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.15);
+  color:rgba(232,237,245,0.85);border-bottom-left-radius:4px;}
+.chat-msg.user{align-self:flex-end;background:rgba(255,255,255,0.06);border:1px solid var(--cb);
+  color:var(--text);border-bottom-right-radius:4px;}
+.chat-msg.system{align-self:center;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.15);
+  color:rgba(16,185,129,0.8);font-size:12px;max-width:100%;text-align:center;border-radius:10px;}
+.chat-input-row{display:flex;gap:8px;}
+.chat-input{flex:1;background:rgba(255,255,255,0.05);border:1.5px solid var(--cb);border-radius:14px;
+  padding:12px 16px;color:var(--text);font-size:14px;font-family:'Outfit',sans-serif;outline:none;resize:none;}
+.chat-input:focus{border-color:var(--p1);}
+.chat-input::placeholder{color:var(--faint);}
+.chat-send{background:linear-gradient(135deg,var(--p1),var(--p2));border:none;border-radius:14px;
+  padding:12px 20px;color:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;white-space:nowrap;}
+.chat-send:hover{opacity:0.9;}
+.chat-send:disabled{opacity:0.3;cursor:not-allowed;}
+
+/* ── WRITING AREA ── */
+.write-area{background:rgba(255,255,255,0.03);border:1.5px solid var(--cb);border-radius:16px;padding:20px;margin-bottom:14px;}
+.write-label{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--p1);margin-bottom:10px;}
+.write-ta{width:100%;background:transparent;border:none;color:var(--text);font-size:14px;line-height:1.8;
+  font-family:'Outfit',sans-serif;outline:none;resize:vertical;min-height:160px;}
+.write-ta::placeholder{color:var(--faint);}
+.write-info{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:11px;color:var(--muted);}
+
+/* ── IDEA CARDS (brainstorming) ── */
+.idea-grid{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;}
+.idea-chip{padding:8px 14px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid var(--cb);
+  color:var(--text);font-size:12.5px;display:flex;align-items:center;gap:6px;cursor:default;}
+.idea-chip .remove{cursor:pointer;opacity:0.4;font-size:14px;}
+.idea-chip .remove:hover{opacity:1;color:var(--g3);}
+.idea-input-row{display:flex;gap:8px;}
+.idea-input{flex:1;background:rgba(255,255,255,0.05);border:1.5px solid var(--cb);border-radius:10px;
+  padding:8px 14px;color:var(--text);font-size:13px;font-family:'Outfit',sans-serif;outline:none;}
+.idea-input:focus{border-color:var(--p1);}
+.idea-add{background:var(--p1l);border:1.5px solid rgba(99,102,241,0.3);border-radius:10px;
+  padding:8px 14px;color:var(--p1);font-size:13px;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;}
+
+/* ── STRUCTURE BUILDER ── */
+.struct-section{background:rgba(255,255,255,0.03);border:1px solid var(--cb);border-radius:14px;
+  padding:16px;margin-bottom:10px;}
+.struct-label{font-size:11px;font-weight:700;color:var(--p1);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px;}
+.struct-ta{width:100%;background:transparent;border:none;color:var(--text);font-size:13px;line-height:1.7;
+  font-family:'Outfit',sans-serif;outline:none;resize:none;min-height:50px;}
+.struct-ta::placeholder{color:var(--faint);}
+
+/* ── BUTTONS ── */
+.btn{padding:12px 24px;border-radius:14px;font-size:14px;font-weight:600;border:none;
+  cursor:pointer;font-family:'Outfit',sans-serif;transition:all 0.2s;}
+.btn-primary{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;}
+.btn-primary:hover{opacity:0.9;}
+.btn-primary:disabled{opacity:0.25;cursor:not-allowed;}
+.btn-ghost{background:transparent;border:1.5px solid var(--cb);color:var(--muted);}
+.btn-ghost:hover{border-color:rgba(255,255,255,0.2);color:var(--text);}
+.btn-row{display:flex;justify-content:space-between;margin-top:20px;gap:10px;}
+
+/* ── LEVEL BADGE ── */
+.level-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:8px;
+  font-size:10px;font-weight:700;letter-spacing:0.5px;}
+.level-badge.kk{background:var(--g1l);color:var(--g1);}
+.level-badge.a{background:var(--g2l);color:var(--g2);}
+.level-badge.p{background:var(--g3l);color:var(--g3);}
+
+/* ── TYPE CARDS ── */
+.cat-tabs{display:flex;gap:6px;margin-bottom:14px;}
+.cat-tab{flex:1;padding:10px;border-radius:12px;border:1.5px solid var(--cb);background:transparent;
+  color:var(--muted);cursor:pointer;transition:all 0.25s;text-align:center;font-family:'Outfit',sans-serif;}
+.cat-tab:hover{border-color:rgba(255,255,255,0.15);}
+.cat-tab.active{border-color:var(--p1);color:var(--p1);background:var(--p1l);}
+.cat-tab-icon{font-size:20px;display:block;margin-bottom:4px;}
+.cat-tab-name{font-size:12px;font-weight:700;}
+.type-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:12px 0;}
+.type-card{background:rgba(255,255,255,0.03);border:1.5px solid var(--cb);border-radius:14px;
+  padding:16px 12px;cursor:pointer;transition:all 0.25s;text-align:center;}
+.type-card:hover{border-color:rgba(255,255,255,0.15);transform:translateY(-2px);}
+.type-card.active{border-color:var(--p1);background:var(--p1l);}
+.type-icon{font-size:28px;margin-bottom:6px;}
+.type-name{font-size:13px;font-weight:700;margin-bottom:3px;}
+.type-desc{font-size:10px;color:var(--muted);line-height:1.4;}
+
+/* ── FINAL TEXT ── */
+.final-wrap{background:#fff;border-radius:18px;padding:48px 44px;color:#1a1a2e;position:relative;overflow:hidden;
+  box-shadow:0 24px 80px rgba(0,0,0,0.5);}
+.final-wrap::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--p1),var(--p2),var(--g1));}
+.final-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:#0d1525;margin-bottom:20px;
+  padding-bottom:10px;border-bottom:2.5px solid #0d1525;}
+.final-body{font-size:14px;line-height:1.9;color:#2a3450;}
+.final-body p{margin-bottom:14px;}
+.final-meta{font-size:11px;color:#888;margin-bottom:20px;}
+
+/* ── AI STATUS ── */
+.ai-dot{width:7px;height:7px;border-radius:50%;background:var(--g1);display:inline-block;}
+.ai-dot.thinking{animation:pulse 0.8s infinite alternate;}
+.ai-cursor{display:inline-block;width:2px;height:14px;background:var(--p1);animation:blink 0.8s infinite;vertical-align:middle;margin-left:2px;}
+
+/* ── SATZSTARTER ── */
+.starter-wrap{margin:12px 0;padding:14px;background:rgba(99,102,241,0.05);border:1px solid rgba(99,102,241,0.12);border-radius:14px;}
+.starter-label{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--p1);margin-bottom:8px;}
+.starter-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.starter-chip{padding:6px 12px;border-radius:8px;font-size:12px;background:rgba(255,255,255,0.05);
+  border:1px solid var(--cb);color:var(--text);cursor:pointer;transition:all 0.2s;font-family:'Outfit',sans-serif;}
+.starter-chip:hover{border-color:var(--p1);color:var(--p1);background:var(--p1l);}
+
+/* ── KRITERIEN ── */
+.krit-wrap{margin:14px 0;padding:14px;background:rgba(245,158,11,0.05);border:1px solid rgba(245,158,11,0.12);border-radius:14px;}
+.krit-label{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--g2);margin-bottom:8px;}
+.krit-list{display:flex;flex-direction:column;gap:4px;}
+.krit-item{font-size:12px;color:var(--muted);padding-left:16px;position:relative;line-height:1.6;}
+.krit-item::before{content:'○';position:absolute;left:0;color:var(--g2);}
+.krit-item.met::before{content:'✓';color:var(--g1);}
+
+/* ── RESEARCH ── */
+.research-box{margin:12px 0;padding:14px;background:rgba(59,130,246,0.05);border:1px solid rgba(59,130,246,0.12);border-radius:14px;}
+.research-label{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--g4);margin-bottom:8px;}
+.research-btn{background:linear-gradient(135deg,var(--g4),#2563eb);border:none;border-radius:10px;
+  padding:9px 16px;color:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;display:flex;align-items:center;gap:6px;}
+.research-btn:disabled{opacity:0.3;cursor:not-allowed;}
+.research-result{margin-top:10px;font-size:12px;line-height:1.7;color:rgba(232,237,245,0.7);}
+
+/* ── PUPIL CARDS (Dashboard) ── */
+
+/* ── SPRACH-CHECK ── */
+.check-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;}
+.check-chip{padding:5px 10px;border-radius:8px;font-size:11px;font-weight:600;display:flex;align-items:center;gap:4px;}
+.check-chip.ok{background:var(--g1l);color:var(--g1);}
+.check-chip.warn{background:var(--g2l);color:var(--g2);}
+.check-chip.err{background:var(--g3l);color:var(--g3);}
+.check-panel{margin:12px 0;padding:14px;background:rgba(239,68,68,0.04);border:1px solid rgba(239,68,68,0.1);border-radius:14px;}
+.check-title{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--g3);margin-bottom:8px;}
+.check-item{font-size:12px;line-height:1.6;color:rgba(232,237,245,0.7);margin-bottom:6px;padding:6px 10px;
+  background:rgba(255,255,255,0.03);border-radius:8px;border-left:3px solid var(--g2);}
+.check-item.error{border-left-color:var(--g3);}
+.check-item.style{border-left-color:var(--p2);}
+.check-fix{color:var(--g1);font-weight:600;}
+.lang-btns{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;}
+.lang-btn{padding:8px 14px;border-radius:10px;font-size:12px;font-weight:600;
+  border:1.5px solid var(--cb);background:transparent;color:var(--muted);
+  cursor:pointer;transition:all 0.2s;font-family:'Outfit',sans-serif;display:flex;align-items:center;gap:5px;}
+.lang-btn:hover{border-color:var(--p1);color:var(--p1);}
+.lang-btn:disabled{opacity:0.3;cursor:not-allowed;}
+
+/* ── INLINE CORRECTIONS ── */
+.corrections{margin-top:10px;padding:12px;background:rgba(239,68,68,0.05);border:1px solid rgba(239,68,68,0.12);border-radius:12px;display:none;}
+.corrections.visible{display:block;animation:fadeUp 0.25s;}
+.corrections-title{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--g3);margin-bottom:8px;}
+.corr-item{display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(255,255,255,0.04);
+  border-radius:8px;margin-bottom:6px;font-size:13px;cursor:pointer;transition:all 0.2s;border:1px solid transparent;}
+.corr-item:hover{border-color:var(--g1);background:rgba(16,185,129,0.06);}
+.corr-wrong{text-decoration:line-through;color:var(--g3);opacity:0.7;}
+.corr-arrow{color:var(--muted);font-size:11px;}
+.corr-right{color:var(--g1);font-weight:600;}
+.corr-apply{margin-left:auto;font-size:10px;color:var(--p1);font-weight:600;opacity:0.6;}
+.corr-item:hover .corr-apply{opacity:1;}
+.corrections-hint{font-size:10px;color:var(--faint);margin-top:6px;}
+.corr-done{text-decoration:line-through;opacity:0.4;pointer-events:none;}
+
+.pupil-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:14px 0;}
+.pupil-card{background:rgba(255,255,255,0.04);border:1px solid var(--cb);border-radius:14px;padding:14px;cursor:pointer;transition:all 0.2s;}
+.pupil-card:hover{border-color:rgba(255,255,255,0.15);}
+.pupil-name{font-weight:700;font-size:14px;margin-bottom:4px;}
+.pupil-info{font-size:11px;color:var(--muted);margin-bottom:8px;}
+.pupil-prog{display:flex;gap:3px;}
+.pupil-dot{flex:1;height:5px;border-radius:2.5px;background:var(--cb);}
+.pupil-dot.done{background:var(--g1);}
+.pupil-dot.now{background:var(--p1);}
+.demo-btn{background:rgba(255,255,255,0.05);border:1px solid var(--cb);border-radius:10px;
+  padding:8px 16px;color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;}
+.demo-btn:hover{border-color:rgba(255,255,255,0.2);color:var(--text);}
+@keyframes pulse{0%{opacity:0.3;}100%{opacity:1;}}
+@keyframes blink{0%,100%{opacity:0;}50%{opacity:1;}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:600px){
+  .container{padding:16px 14px 100px;}
+  .card{padding:20px 16px;}
+  .form-grid{grid-template-columns:1fr;}
+  .type-grid{grid-template-columns:1fr;}
+  .final-wrap{padding:32px 24px;}
+  .chat-msg{max-width:92%;}
+}
+
+/* ── PRINT ── */
+@media print{
+  body,body::before{background:#fff!important;}
+  .topbar,.phases,.phase-labels,.btn-row,.chat-area,.chat-input-row,
+  .write-area,.idea-grid,.idea-input-row,.pill-row,.card,.struct-section,
+  .ai-dot,.level-badge,.starter-wrap,.krit-wrap,.research-box,
+  .check-bar,.check-panel,.lang-btns,
+  #final-chat,.final-wrap+div{display:none!important;}
+  .container{max-width:100%!important;padding:0!important;}
+  .final-wrap{box-shadow:none!important;border:none!important;padding:0!important;border-radius:0!important;}
+  .final-wrap::before{display:none!important;}
+  .final-wrap *{color:#000!important;}
+  .final-title{font-size:14pt!important;}
+  .final-body{font-size:11pt!important;}
+}
+
+/* ── LP DASHBOARD ── */
+.lp-card{background:var(--card);border:1px solid var(--cb);border-radius:var(--radius);padding:24px;margin-bottom:16px;}
+.lp-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:4px;}
+.lp-sub{font-size:12px;color:var(--muted);margin-bottom:16px;}
+.api-box{background:rgba(99,102,241,0.06);border:1px solid rgba(99,102,241,0.15);border-radius:14px;padding:14px 16px;margin-bottom:16px;}
+.api-label{font-size:10px;font-weight:700;color:var(--p1);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;}
+.api-row{display:flex;gap:8px;}
+.api-input{flex:1;background:rgba(255,255,255,0.06);border:1px solid var(--cb);border-radius:10px;
+  padding:10px 14px;color:var(--text);font-size:13px;font-family:'Outfit',sans-serif;outline:none;}
+.api-save{background:linear-gradient(135deg,var(--p1),var(--p2));border:none;border-radius:10px;
+  padding:10px 18px;color:#fff;font-size:13px;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;}
+.api-status{font-size:11px;margin-top:6px;}
+.api-ok{color:var(--g1);}
+.api-err{color:var(--g3);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">SchreibCoach</div>
+  <div class="topbar-right">
+    <button class="mode-pill active" id="tab-sus" onclick="switchMode('sus')">Schüler:in</button>
+    <button class="mode-pill" id="tab-lp" onclick="switchMode('lp')">Lehrperson</button>
+  </div>
+</div>
+
+<div class="app" id="sus-view">
+  <div class="container" id="app"></div>
+</div>
+
+<div id="lp-view" style="display:none;">
+  <div class="app"><div class="container" id="lp-app"></div></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════
+const CATEGORIES = [
+  {id:'sachtext', name:'Sachtext', icon:'📄', desc:'Informieren, zusammenfassen, beschreiben'},
+  {id:'kreativ', name:'Kreatives Schreiben', icon:'✨', desc:'Erzählen, dichten, Tagebuch führen'},
+  {id:'meinung', name:'Meinung & Argumentation', icon:'💬', desc:'Überzeugen, kommentieren, erörtern'}
+];
+
+const TEXT_TYPES = [
+  // ── SACHTEXT ──
+  {id:'bericht', name:'Bericht', icon:'📰', cat:'sachtext',
+   desc:'Sachlich informieren, W-Fragen beantworten',
+   color:'var(--g2)', colorl:'var(--g2l)',
+   phases:['W-Fragen','Chronologie','Aufbau','Schreiben','Fertig'],
+   structure:['Titel / Lead','Hauptteil: Was geschah?','Hintergrund / Folgen'],
+   starters:{
+     kk:['Am … ist etwas passiert.','Zuerst…','Dann…','Danach…','Am Schluss…','Es waren … Personen beteiligt.','Der Grund dafür war…'],
+     a:['Am (Datum) ereignete sich…','Beteiligt waren…','Die Ursache lag in…','In der Folge…','Laut Augenzeugen…'],
+     p:['Wie erst jetzt bekannt wurde…','Den Hintergründen zufolge…','Die Konsequenzen zeigen sich in…']
+   },
+   kriterien:{
+     kk:['W-Fragen beantwortet (Wer? Was? Wo? Wann?)','Sachlicher Ton (keine eigene Meinung)','Zeitliche Reihenfolge','Verständliche Sätze'],
+     a:['Alle W-Fragen beantwortet','Sachlich und neutral','Chronologisch aufgebaut','Titel und Lead vorhanden','Hintergründe erwähnt'],
+     p:['Präzise W-Fragen mit Details','Durchgehend sachlicher Stil','Klare Chronologie mit Übergängen','Informativer Lead','Hintergründe und Folgen analysiert','Quellenangaben']
+   }},
+  {id:'beschreibung', name:'Beschreibung', icon:'🔍', cat:'sachtext',
+   desc:'Genau beobachten, treffend formulieren',
+   color:'var(--g1)', colorl:'var(--g1l)',
+   phases:['Beobachten','Ordnen','Aufbau','Schreiben','Fertig'],
+   structure:['Überblick / Gesamteindruck','Details (systematisch geordnet)','Besondere Merkmale'],
+   starters:{
+     kk:['Zuerst fällt auf, dass…','Es sieht aus wie…','Oben ist…','In der Mitte…','Besonders auffällig ist…','Es fühlt sich an wie…','Man kann … erkennen.'],
+     a:['Auf den ersten Blick fällt … auf.','Bei genauerer Betrachtung…','Im Detail zeigt sich…','Charakteristisch ist…'],
+     p:['Was zunächst unscheinbar wirkt…','Die Komposition wird bestimmt durch…','Ein prägendes Merkmal stellt … dar.']
+   },
+   kriterien:{
+     kk:['Gegenstand/Person klar erkennbar','Sinnvolle Reihenfolge','Treffende Adjektive','Sachlich beschrieben'],
+     a:['Klare Ordnung (systematisch)','Detailreiche Beobachtungen','Treffende Vergleiche','Sachlicher Stil','Gesamteindruck formuliert'],
+     p:['Durchdachte Ordnung mit Begründung','Präzise, differenzierte Wortwahl','Wirkungsvolle Vergleiche','Stimmung eingefangen','Perspektive reflektiert']
+   }},
+  {id:'zusammenfassung', name:'Zusammenfassung', icon:'📋', cat:'sachtext',
+   desc:'Das Wichtigste auf den Punkt bringen',
+   color:'var(--g4)', colorl:'var(--g4l)',
+   phases:['Text lesen','Kernaussagen','Aufbau','Schreiben','Fertig'],
+   structure:['Einleitung (Titel, Autor, Thema)','Hauptteil: Wichtigste Inhalte','Schluss / Kernaussage'],
+   starters:{
+     kk:['In dem Text geht es um…','Der Autor erzählt, dass…','Zuerst passiert…','Danach…','Am Ende…','Das Wichtigste ist…'],
+     a:['Der Text von (Autor) handelt von…','Im ersten Abschnitt wird…','Anschliessend thematisiert der Autor…','Zusammenfassend lässt sich sagen…'],
+     p:['Der vorliegende Text befasst sich mit…','Der Autor vertritt die These, dass…','Zentral ist die Aussage…','Die Kernbotschaft lautet…']
+   },
+   kriterien:{
+     kk:['Titel, Autor und Thema genannt','Wichtigste Inhalte wiedergegeben','Eigene Worte (nicht abgeschrieben)','Präsens verwendet'],
+     a:['Einleitung mit Textsorte, Autor, Titel, Thema','Wichtigste Handlung/Argumente in eigenen Worten','Chronologisch oder nach Wichtigkeit geordnet','Sachlich, keine eigene Meinung','Präsens'],
+     p:['Präzise Einleitung mit allen Angaben','Kernaussagen differenziert dargestellt','Klare Trennung Wichtiges/Unwichtiges','Eigene Formulierungen, kein Abschreiben','Durchgängig Präsens','Keine Wertung']
+   }},
+
+  // ── KREATIV ──
+  {id:'erzaehlung', name:'Erzählung', icon:'📖', cat:'kreativ',
+   desc:'Spannend erzählen, Figuren lebendig machen',
+   color:'var(--g5)', colorl:'var(--g5l)',
+   phases:['Idee & Figuren','Spannungsbogen','Aufbau','Schreiben','Fertig'],
+   structure:['Einleitung / Setting','Aufbau der Spannung','Höhepunkt','Lösung / Schluss'],
+   starters:{
+     kk:['Es war ein ganz normaler Tag, als…','Plötzlich…','Ich konnte es nicht glauben:','Mein Herz schlug schneller.','Am Ende…','Da wusste ich:','Zum Glück…'],
+     a:['Nichts deutete darauf hin, dass…','Ein Geräusch liess mich aufhorchen.','Von diesem Moment an…','Was dann geschah, veränderte alles.'],
+     p:['Die Stille, die folgte, war ohrenbetäubend.','Rückblickend hätte ich es ahnen müssen.','Es gibt Augenblicke, die sich einbrennen.']
+   },
+   kriterien:{
+     kk:['Geschichte hat Anfang, Mitte und Ende','Mindestens 1 Figur beschrieben','Spannung vorhanden','In der Vergangenheit erzählt'],
+     a:['Spannungsbogen erkennbar','Figuren mit Eigenschaften','Wörtliche Rede eingesetzt','Treffende Adjektive und Verben','Erzählzeit einheitlich'],
+     p:['Durchdachter Spannungsbogen','Lebendige Figuren mit Entwicklung','Innere Handlung (Gedanken/Gefühle)','Stilmittel bewusst eingesetzt','Stimmungsvolle Beschreibungen','Überraschendes oder nachdenkliches Ende']
+   }},
+  {id:'gedicht', name:'Gedicht', icon:'🎭', cat:'kreativ',
+   desc:'Mit Sprache spielen, Bilder erzeugen',
+   color:'var(--p2)', colorl:'var(--p2l)',
+   phases:['Thema & Gefühl','Bilder & Wörter','Form wählen','Schreiben','Fertig'],
+   structure:['Strophe 1: Einstieg / Bild','Strophe 2: Vertiefung / Kontrast','Strophe 3: Schluss / Pointe'],
+   starters:{
+     kk:['Wenn ich … sehe, dann…','Es klingt wie…','Still ist es, wenn…','Ich träume von…','Manchmal fühle ich…','Dunkel wird es, wenn…','Hell wie … ist…'],
+     a:['Im Schatten von…','Wie … so leise…','Dort, wo … endet…','Zwischen … und … liegt…','Noch einmal…'],
+     p:['Zerbrochen liegt…','Was bleibt, ist…','Im Widerschein der…','Und doch — ','Ungesagt:']
+   },
+   kriterien:{
+     kk:['Thema erkennbar','Mindestens 2 Strophen','Sprachliche Bilder (Vergleiche)','Passende Stimmung'],
+     a:['Klares Thema und Stimmung','Bewusste Zeilenumbrüche','Sprachliche Bilder und Vergleiche','Eventuell Reime oder Rhythmus','Überraschende Formulierungen'],
+     p:['Originelles Thema oder neue Perspektive','Bewusste Formwahl (Reim, freier Vers, Haiku…)','Metaphern und Symbole','Klangliche Gestaltung (Alliteration, Rhythmus)','Mehrdeutigkeit / Tiefe','Überarbeiteter, verdichteter Ausdruck']
+   }},
+  {id:'tagebuch', name:'Tagebucheintrag', icon:'📔', cat:'kreativ',
+   desc:'Persönlich reflektieren, Gefühle ausdrücken',
+   color:'var(--g3)', colorl:'var(--g3l)',
+   phases:['Erlebnis wählen','Gefühle & Gedanken','Aufbau','Schreiben','Fertig'],
+   structure:['Datum & Einstieg (Was ist passiert?)','Wie habe ich mich gefühlt?','Was denke ich jetzt darüber?'],
+   starters:{
+     kk:['Liebes Tagebuch, heute…','Ich war so … als…','Am meisten hat mich … überrascht.','Jetzt fühle ich mich…','Ich wünsche mir, dass…','Morgen will ich…'],
+     a:['Was für ein Tag!','Ich muss mir das von der Seele schreiben:','Etwas hat sich heute verändert.','Wenn ich ehrlich bin…','Was mich beschäftigt:'],
+     p:['Manchmal frage ich mich…','Es gibt Tage, die bleiben.','Zwischen den Zeilen meines Alltags…','Was ich niemandem sage:','Heute habe ich verstanden, dass…']
+   },
+   kriterien:{
+     kk:['Datum vorhanden','Erzählt was passiert ist','Eigene Gefühle beschrieben','Ich-Form','Persönlicher Ton'],
+     a:['Datum und Anrede','Erlebnis anschaulich geschildert','Gefühle und Gedanken differenziert','Reflexion über das Erlebte','Persönlicher, ehrlicher Ton'],
+     p:['Stimmungsvoller Einstieg','Tiefe Reflexion mit mehreren Ebenen','Entwicklung im Eintrag sichtbar','Ehrlicher, authentischer Ton','Stilistisch ausdrucksstark','Offener oder überraschender Schluss']
+   }},
+
+  // ── MEINUNG ──
+  {id:'eroerterung', name:'Erörterung', icon:'⚖️', cat:'meinung',
+   desc:'Pro & Contra abwägen, Meinung bilden',
+   color:'var(--g4)', colorl:'var(--g4l)',
+   phases:['Thema & Meinung','Pro & Contra','Aufbau','Schreiben','Fertig'],
+   structure:['Einleitung','Hauptteil: Argumente','Schluss / Eigene Meinung'],
+   starters:{
+     kk:['Ich finde, dass…','Ein Argument dafür ist…','Dagegen spricht, dass…','Zum Beispiel…','Deshalb bin ich der Meinung…','Manche Leute sagen…','Aber ich denke…'],
+     a:['Es stellt sich die Frage, ob…','Einerseits…, andererseits…','Ein gewichtiges Argument ist…','Zusammenfassend lässt sich sagen…'],
+     p:['Kontrovers diskutiert wird…','Dem ist entgegenzuhalten, dass…','Differenziert betrachtet…','Abwägend komme ich zum Schluss…']
+   },
+   kriterien:{
+     kk:['Eigene Meinung klar formuliert','Mindestens 1 Pro- und 1 Contra-Argument','Einfache, verständliche Sätze','Einleitung und Schluss vorhanden'],
+     a:['These klar formuliert','Je 2-3 Pro/Contra-Argumente mit Beispielen','Klare Absätze (Einleitung, Hauptteil, Schluss)','Eigene Meinung begründet','Korrekte Rechtschreibung'],
+     p:['Differenzierte These','Argumente gewichtet und mit Belegen gestützt','Logischer Aufbau mit Überleitungen','Stilistisch abwechslungsreich','Eigene Position reflektiert begründet','Sprachlich korrekt und präzise']
+   }},
+  {id:'leserbrief', name:'Leserbrief', icon:'✉️', cat:'meinung',
+   desc:'Auf einen Artikel reagieren, Stellung beziehen',
+   color:'var(--g2)', colorl:'var(--g2l)',
+   phases:['Anlass & Meinung','Argumente','Aufbau','Schreiben','Fertig'],
+   structure:['Bezug zum Artikel/Thema','Eigene Meinung mit Argumenten','Forderung / Appell / Schluss'],
+   starters:{
+     kk:['Ich habe gelesen, dass…','Das finde ich nicht richtig, weil…','Meiner Meinung nach…','Ich wünsche mir, dass…','Deshalb finde ich…'],
+     a:['Mit Interesse habe ich den Artikel über … gelesen.','Dazu möchte ich Stellung nehmen:','Besonders stört mich, dass…','Ich fordere, dass…'],
+     p:['Der Beitrag über … hat mich nachdenklich gestimmt.','Die dargestellte Position greift zu kurz, weil…','Es wäre wünschenswert, wenn…','Abschliessend appelliere ich an…']
+   },
+   kriterien:{
+     kk:['Bezug zum Artikel/Thema','Eigene Meinung klar','Mindestens 1 Argument','Höflicher Ton'],
+     a:['Klarer Bezug zum Anlass','Eigene Position mit 2+ Argumenten','Sachlicher, respektvoller Ton','Konkrete Forderung oder Wunsch am Schluss','Korrekte Anrede und Grussformel'],
+     p:['Präziser Bezug mit Zitat oder Verweis','Differenzierte Argumentation','Rhetorische Mittel bewusst eingesetzt','Konstruktiver Vorschlag','Überzeugender Schluss','Formell korrekt']
+   }}
+];
+
+
+const LEVELS = [
+  {id:'kk-r', name:'Kleinklasse reduziert', badge:'kk', starterKey:'kk', color:'var(--g1)',
+   desc:'Sehr einfache Sprache, maximale Hilfe, kurze Texte',
+   minWords:30, targetWords:60, maxCoach:3,
+   coachStyle:'Sprich SEHR einfach (max 2 kurze Sätze). Nur einfache Wörter. Gib immer einen konkreten Satzstarter als Hilfe. Lobe jeden Fortschritt. Stelle nur Ja/Nein-Fragen oder Entweder-oder-Fragen.'},
+  {id:'kk-g', name:'Kleinklasse Grund', badge:'kk', starterKey:'kk', color:'var(--g1)',
+   desc:'Einfache Sprache, viel Hilfe, kürzere Texte',
+   minWords:60, targetWords:120, maxCoach:3,
+   coachStyle:'Sprich einfach und kurz (max 2 Sätze). Verwende Wörter die ein 12-Jähriger versteht. Gib konkrete Satzstarter wenn nötig. Sei sehr ermutigend.'},
+  {id:'kk-e', name:'Kleinklasse erweitert', badge:'kk', starterKey:'kk', color:'var(--g1)',
+   desc:'Klare Sprache, Hilfe bei Bedarf, mittlere Texte',
+   minWords:80, targetWords:150, maxCoach:3,
+   coachStyle:'Sprich klar und einfach (max 3 Sätze). Gib weniger Satzstarter, stelle stattdessen offene Fragen. Ermutige zum eigenen Formulieren. Lobe gute Ideen.'},
+  {id:'a', name:'Leistungszug A', badge:'a', starterKey:'a', color:'var(--g2)',
+   desc:'Solide Textarbeit, klare Strukturen',
+   minWords:100, targetWords:200, maxCoach:3,
+   coachStyle:'Sprich klar und auf Augenhöhe (max 3 Sätze). Stelle gezielte Fragen die zum Nachdenken anregen. Gib Tipps aber keine fertigen Lösungen.'},
+  {id:'p', name:'Leistungszug P', badge:'p', starterKey:'p', color:'var(--g3)',
+   desc:'Anspruchsvoll, stilistisch, mehr Eigenleistung',
+   minWords:150, targetWords:300, maxCoach:2,
+   coachStyle:'Sprich auf hohem Niveau (max 2 Sätze). Fordere stilistische Verbesserungen. Stelle anspruchsvolle Fragen. Weniger Hilfe, mehr Reflexion.'}
+];
+
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+let apiKey = '';
+try { apiKey = localStorage.getItem('schreibcoach_api_key') || localStorage.getItem('stark_api_key') || ''; } catch(e){}
+const state = {
+  screen: 'setup',  // setup | brainstorm | structure | write | review | final
+  textType: null,
+  level: null,
+  topic: '',
+  ideas: [],
+  structureTexts: {},
+  draftText: '',
+  finalText: '',
+  selectedCat: 'sachtext',
+  chatHistory: [],
+  phaseChats: {brainstorm:[], structure:[], write:[], review:[]},
+  research: null,
+  pupils: [],
+  dashSelected: null,
+};
+let aiThinking = false;
+
+// ═══════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════
+function render(){
+  const app = document.getElementById('app');
+  if(!app) return;
+  // Sync textarea before re-render to prevent text loss
+  const ta = document.getElementById('write-ta') || document.getElementById('review-ta');
+  if(ta && (state.screen==='write' || state.screen==='review')) state.draftText = ta.value;
+  switch(state.screen){
+    case 'setup': app.innerHTML = renderSetup(); break;
+    case 'brainstorm': app.innerHTML = renderBrainstorm(); break;
+    case 'structure': app.innerHTML = renderStructure(); break;
+    case 'write': app.innerHTML = renderWrite(); break;
+    case 'review': app.innerHTML = renderReview(); break;
+    case 'final': app.innerHTML = renderFinal(); break;
+  }
+  attachEvents();
+}
+
+function renderPhaseBar(){
+  const phases = ['brainstorm','structure','write','review','final'];
+  const labels = getType()?.phases || ['Ideen','Ordnen','Aufbau','Schreiben','Fertig'];
+  const idx = phases.indexOf(state.screen);
+  return `
+    <div class="phases">${phases.map((p,i)=>`<div class="phase-dot ${i<idx?'done':''} ${i===idx?'now':''}"></div>`).join('')}</div>
+    <div class="phase-labels">${labels.map((l,i)=>`<div class="phase-lbl ${i<idx?'done':''} ${i===idx?'now':''}">${l}</div>`).join('')}</div>`;
+}
+
+function getType(){ return TEXT_TYPES.find(t=>t.id===state.textType); }
+function getLevel(){ return LEVELS.find(l=>l.id===state.level); }
+function getLevelBadge(){
+  const l = getLevel();
+  return l ? `<span class="level-badge ${l.badge}">${l.name}</span>` : '';
+}
+
+// ── SETUP ──
+function renderSetup(){
+  const canStart = state.textType && state.level && state.topic.trim();
+  return `
+  <div style="height:20px"></div>
+  <div class="card card-glow">
+    <div style="text-align:center;margin-bottom:20px;">
+      <div class="logo" style="font-size:32px;display:inline-block;margin-bottom:6px;">SchreibCoach</div>
+      <div style="font-size:14px;color:var(--muted);">Dein KI-Schreibbegleiter — vom ersten Gedanken bis zum fertigen Text.</div>
+    </div>
+
+    <div class="sec-title">📝 Welche Textform?</div>
+    <div class="cat-tabs">
+      ${CATEGORIES.map(c=>`
+        <div class="cat-tab ${state.selectedCat===c.id?'active':''}" onclick="setCat('${c.id}')">
+          <span class="cat-tab-icon">${c.icon}</span>
+          <span class="cat-tab-name">${c.name}</span>
+        </div>`).join('')}
+    </div>
+    <div class="type-grid">
+      ${TEXT_TYPES.filter(t=>t.cat===state.selectedCat).map(t=>`
+        <div class="type-card ${state.textType===t.id?'active':''}" onclick="setType('${t.id}')">
+          <div class="type-icon">${t.icon}</div>
+          <div class="type-name">${t.name}</div>
+          <div class="type-desc">${t.desc}</div>
+        </div>`).join('')}
+    </div>
+
+    <div class="sec-title" style="margin-top:20px;">🎓 Dein Level</div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">Kleinklasse:</div>
+    <div class="pill-row">
+      ${LEVELS.filter(l=>l.badge==='kk').map(l=>`
+        <button class="pill c-green ${state.level===l.id?'active':''}" onclick="setLevel('${l.id}')">
+          ${l.name.replace('Kleinklasse ','')}
+        </button>`).join('')}
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin:10px 0 6px;">Sekundarschule:</div>
+    <div class="pill-row">
+      ${LEVELS.filter(l=>l.badge!=='kk').map(l=>`
+        <button class="pill ${l.badge==='a'?'c-amber':'c-red'} ${state.level===l.id?'active':''}" onclick="setLevel('${l.id}')">
+          ${l.name}
+        </button>`).join('')}
+    </div>
+    ${state.level ? `<div style="font-size:12px;color:var(--muted);margin-top:8px;">${getLevel().desc}</div>` : ''}
+
+    <div class="sec-title" style="margin-top:20px;">💡 Dein Thema</div>
+    <div class="form-field">
+      <input type="text" id="inp-topic" value="${esc(state.topic)}" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="z.B. Handyverbot an Schulen, Mein schönster Sommertag, Der alte Leuchtturm…">
+    </div>
+
+    <div class="btn-row" style="justify-content:flex-end;">
+      <button class="btn btn-primary"  onclick="startCoach()">
+        Schreibcoach starten →
+      </button>
+    </div>
+  </div>`;
+}
+
+// ── BRAINSTORM ──
+function renderBrainstorm(){
+  const t = getType();
+  const chat = state.phaseChats.brainstorm;
+  return `
+  ${renderPhaseBar()}
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div>
+        <div style="font-size:18px;font-weight:700;font-family:'Playfair Display',serif;">${t.icon} Ideen sammeln</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px;">Thema: ${esc(state.topic)} ${getLevelBadge()}</div>
+      </div>
+    </div>
+
+    ${chat.length > 4 ? `<div style="display:flex;justify-content:flex-end;margin-bottom:4px;"><button class="lang-btn" style="font-size:10px;padding:4px 10px;" onclick="clearChat('brainstorm')">Verlauf löschen</button></div>` : ''}
+    <div class="chat-area" id="chat-area">
+      ${chat.slice(-4).map(m=>`<div class="chat-msg ${m.role}">${m.html||esc(m.text)}</div>`).join('')}
+    </div>
+
+    <div class="sec-title">Deine Ideen</div>
+
+    ${!state.research ? `
+    <div class="research-box">
+      <div class="research-label">🌐 Thema recherchieren</div>
+      <button class="research-btn" onclick="researchTopic()" ${!apiKey?'disabled':''}>🔍 Zum Thema "${esc(state.topic)}" recherchieren</button>
+      <div style="font-size:10px;color:var(--faint);margin-top:4px;">Der Coach sucht im Internet nach Hintergrund-Infos zu deinem Thema.</div>
+    </div>` : `
+    <div class="research-box">
+      <div class="research-label">🌐 Recherche-Ergebnis</div>
+      <div class="research-result">${state.research}</div>
+      <button class="research-btn" style="margin-top:8px;background:rgba(59,130,246,0.15);color:var(--g4);font-size:11px;" onclick="researchTopic()">🔄 Erneut recherchieren</button>
+    </div>`}
+
+    <div class="idea-grid" id="idea-grid">
+      ${state.ideas.map((idea,i)=>`
+        <div class="idea-chip">
+          ${esc(idea)} <span class="remove" onclick="removeIdea(${i})">×</span>
+        </div>`).join('')}
+    </div>
+    <div class="idea-input-row">
+      <input class="idea-input" id="idea-input" placeholder="Neue Idee eingeben…" onkeydown="if(event.key==='Enter'){event.preventDefault();addIdea();}">
+      <button class="idea-add" onclick="addIdea()">+ Hinzufügen</button>
+    </div>
+
+    <div class="chat-input-row" style="margin-top:14px;">
+      <input class="chat-input" id="coach-input" placeholder="Frag den Coach oder schreib ihm…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat('brainstorm');}">
+      <button class="chat-send" onclick="sendChat('brainstorm')">Senden</button>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goSetup()">← Zurück</button>
+      <button class="btn btn-primary" ${state.ideas.length<2?'disabled':''} onclick="goStructure()">Weiter: Ordnen →</button>
+    </div>
+  </div>`;
+}
+
+// ── STRUCTURE ──
+function renderStructure(){
+  const t = getType();
+  const chat = state.phaseChats.structure;
+  return `
+  ${renderPhaseBar()}
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div>
+        <div style="font-size:18px;font-weight:700;font-family:'Playfair Display',serif;">🏗️ Struktur aufbauen</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px;">Ordne deine Ideen in eine Struktur ${getLevelBadge()}</div>
+      </div>
+    </div>
+
+    <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">
+      Deine Ideen: ${state.ideas.map(i=>`<span style="color:var(--p1);">${esc(i)}</span>`).join(' · ')}
+    </div>
+
+    ${t.structure.map((sec,i)=>`
+      <div class="struct-section">
+        <div class="struct-label">${i+1}. ${sec}</div>
+        <textarea class="struct-ta" id="struct-${i}" placeholder="Was kommt hier rein? Stichworte oder Sätze…"
+          oninput="updateStruct(${i}, this.value)">${esc(state.structureTexts[i]||'')}</textarea>
+      </div>`).join('')}
+
+    ${chat.length > 4 ? `<div style="display:flex;justify-content:flex-end;margin-bottom:4px;margin-top:14px;"><button class="lang-btn" style="font-size:10px;padding:4px 10px;" onclick="clearChat('structure')">Verlauf löschen</button></div>` : ''}
+    <div class="chat-area" id="chat-area" style="margin-top:${chat.length > 4 ? '4' : '14'}px;">
+      ${chat.slice(-4).map(m=>`<div class="chat-msg ${m.role}">${m.html||esc(m.text)}</div>`).join('')}
+    </div>
+    <div class="chat-input-row">
+      <input class="chat-input" id="coach-input" placeholder="Frag den Coach…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat('structure');}">
+      <button class="chat-send" onclick="sendChat('structure')">Senden</button>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goBrainstorm()">← Zurück</button>
+      <button class="btn btn-primary" onclick="goWrite()">Weiter: Schreiben →</button>
+    </div>
+  </div>`;
+}
+
+// ── WRITE ──
+function renderWrite(){
+  const t = getType();
+  const l = getLevel();
+  const wc = countWords(state.draftText);
+  const chat = state.phaseChats.write;
+  return `
+  ${renderPhaseBar()}
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div>
+        <div style="font-size:18px;font-weight:700;font-family:'Playfair Display',serif;">✍️ Schreiben</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px;">Schreib deinen Text — der Coach hilft dir dabei ${getLevelBadge()}</div>
+      </div>
+    </div>
+
+    <div style="font-size:12px;color:var(--muted);margin-bottom:12px;padding:10px;background:rgba(255,255,255,0.03);border-radius:10px;">
+      <strong style="color:var(--p1);">Deine Struktur:</strong>
+      ${t.structure.map((sec,i)=>`<div style="margin-top:4px;"><span style="color:var(--muted);">${i+1}.</span> ${esc(state.structureTexts[i]||'(leer)')}</div>`).join('')}
+    </div>
+
+    <div class="write-area">
+      <div class="write-label">${t.name}: ${esc(state.topic)}</div>
+      <textarea class="write-ta" id="write-ta" placeholder="Schreib deinen Text hier. Du kannst den Coach jederzeit fragen…"
+        oninput="state.draftText=this.value; updateLiveCheck(); updateWordCount();">${esc(state.draftText)}</textarea>
+      <div class="write-info">
+        <span id="wc-display">${wc} Wörter ${l ? `(Ziel: ca. ${l.targetWords})` : ''}</span>
+        <span id="wc-status" style="color:${wc>=l.minWords?'var(--g1)':'var(--muted)'}">${wc>=l.minWords?'✓ Mindestlänge erreicht':'Schreib weiter…'}</span>
+      </div>
+      <div class="corrections" id="corrections-panel"></div>
+      ${wc >= 3 ? renderLiveCheck(state.draftText) : ''}
+    </div>
+
+    <div class="lang-btns">
+      <button class="lang-btn" onclick="aiTextCheck('full')" ${!apiKey?'disabled':''}>🔍 Text prüfen</button>
+      <button class="lang-btn" onclick="aiTextCheck('spell')" ${!apiKey?'disabled':''}>✏️ Rechtschreibung & Sinn</button>
+      <button class="lang-btn" onclick="aiTextCheck('style')" ${!apiKey?'disabled':''}>🎨 Stil verbessern</button>
+      <button class="lang-btn" onclick="aiTextCheck('wortschatz')" ${!apiKey?'disabled':''}>💎 Wortschatz</button>
+    </div>
+
+    ${t.starters && t.starters[l.starterKey||l.id] ? `
+    <div class="starter-wrap">
+      <div class="starter-label">💡 Formulierungshilfen</div>
+      <div class="starter-chips">
+        ${t.starters[l.starterKey||l.id].map(s=>`<div class="starter-chip" onclick="insertStarter('${s.replace(/'/g,"\\\\'")}')">${s}</div>`).join('')}
+      </div>
+    </div>` : ''}
+
+    <div class="krit-wrap">
+      <div class="krit-label">📋 Bewertungskriterien — ${l.name}</div>
+      <div class="krit-list">
+        ${(t.kriterien && t.kriterien[l.starterKey||l.id] || []).map(k=>`<div class="krit-item">${k}</div>`).join('')}
+      </div>
+    </div>
+
+    ${chat.length > 0 ? `<div style="display:flex;justify-content:flex-end;margin-bottom:4px;"><button class="lang-btn" style="font-size:10px;padding:4px 10px;" onclick="clearChat('write')">Verlauf löschen</button></div>` : ''}
+    <div class="chat-area" id="chat-area">
+      ${chat.slice(-4).map(m=>`<div class="chat-msg ${m.role}">${m.html||esc(m.text)}</div>`).join('')}
+    </div>
+    <div class="chat-input-row">
+      <input class="chat-input" id="coach-input" placeholder="Frag den Coach, z.B. 'Wie fange ich an?' oder 'Ist das gut so?'" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat('write');}">
+      <button class="chat-send" onclick="sendChat('write')">Senden</button>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goStructure()">← Zurück</button>
+      <button class="btn btn-primary" ${wc<l.minWords?'disabled':''} onclick="goReview()">Weiter: Überarbeiten →</button>
+    </div>
+  </div>`;
+}
+
+// ── REVIEW ──
+function renderReview(){
+  const chat = state.phaseChats.review;
+  return `
+  ${renderPhaseBar()}
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div>
+        <div style="font-size:18px;font-weight:700;font-family:'Playfair Display',serif;">🔍 Überarbeiten</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px;">Der Coach analysiert deinen Text und hilft dir beim Feinschliff ${getLevelBadge()}</div>
+      </div>
+    </div>
+
+    <div class="write-area">
+      <div class="write-label">Dein aktueller Text</div>
+      <textarea class="write-ta" id="review-ta" oninput="state.draftText=this.value;">${esc(state.draftText)}</textarea>
+      <div class="write-info"><span>${countWords(state.draftText)} Wörter</span></div>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+      <button class="pill active" onclick="requestReview('full')">🔍 Komplett-Analyse</button>
+      <button class="pill" onclick="requestReview('spell')">✏️ Rechtschreibung</button>
+      <button class="pill" onclick="requestReview('style')">🎨 Stil verbessern</button>
+      <button class="pill" onclick="requestReview('shorten')">✂️ Kürzen</button>
+    </div>
+
+    ${chat.length > 0 ? `<div style="display:flex;justify-content:flex-end;margin-bottom:4px;"><button class="lang-btn" style="font-size:10px;padding:4px 10px;" onclick="clearChat('review')">Verlauf löschen</button></div>` : ''}
+    <div class="chat-area" id="chat-area">
+      ${chat.slice(-4).map(m=>`<div class="chat-msg ${m.role}">${m.html||esc(m.text)}</div>`).join('')}
+    </div>
+    <div class="chat-input-row">
+      <input class="chat-input" id="coach-input" placeholder="Frag den Coach etwas zum Text…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat('review');}">
+      <button class="chat-send" onclick="sendChat('review')">Senden</button>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goWrite()">← Zurück</button>
+      <button class="btn btn-primary" onclick="goFinal()">Text fertigstellen →</button>
+    </div>
+  </div>`;
+}
+
+// ── FINAL ──
+function renderFinal(){
+  const t = getType();
+  const l = getLevel();
+  const text = state.draftText;
+  const wc = countWords(text);
+  const isPoem = t.id === 'gedicht';
+  const paras = isPoem ? 
+    `<div style="white-space:pre-line;font-style:italic;">${esc(text)}</div>` :
+    text.split(/\n\s*\n/).filter(p=>p.trim()).map(p=>`<p>${esc(p.trim())}</p>`).join('');
+  const krits = t.kriterien && t.kriterien[l.starterKey||l.id] || [];
+  return `
+  ${renderPhaseBar()}
+  <div class="card">
+    <div style="text-align:center;margin-bottom:16px;">
+      <div style="font-size:11px;font-weight:700;color:var(--g1);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;">✦ Dein Text ist fertig!</div>
+      <div style="font-size:13px;color:var(--muted);">Überprüfe alles — dann drucken oder kopieren.</div>
+    </div>
+
+    <div class="final-wrap">
+      <div class="final-meta">${t.icon} ${t.name} · ${l.name} · ${wc} Wörter</div>
+      <div class="final-title">${esc(state.topic)}</div>
+      <div class="final-body">${paras}</div>
+    </div>
+
+    ${krits.length ? `
+    <div class="krit-wrap" style="margin-top:16px;">
+      <div class="krit-label">📋 Bewertungskriterien — ${l.name}</div>
+      <div class="krit-list">
+        ${krits.map(k=>`<div class="krit-item">${k}</div>`).join('')}
+      </div>
+    </div>` : ''}
+
+    <div style="margin-top:16px;padding:14px;background:rgba(99,102,241,0.05);border:1px solid rgba(99,102,241,0.12);border-radius:14px;">
+      <div class="starter-label" style="color:var(--p1);margin-bottom:8px;">🤖 KI-Überarbeitung</div>
+      <div id="final-ai-body">
+        <button class="btn btn-primary" onclick="runFinalImprove()" id="final-btn" style="width:100%;">🔍 Text analysieren & verbessern</button>
+        <div style="font-size:10px;color:var(--faint);margin-top:6px;text-align:center;">Der Coach prüft deinen Text und erstellt eine verbesserte Version.</div>
+      </div>
+    </div>
+
+    <div class="chat-input-row" style="margin-top:14px;">
+      <input class="chat-input" id="final-chat-input" placeholder="Frag den Coach etwas zum Text…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendFinalChat();}">
+      <button class="chat-send" onclick="sendFinalChat()">Senden</button>
+    </div>
+    <div class="chat-area" id="final-chat" style="margin-top:10px;"></div>
+
+    <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:16px;">
+      <button class="btn btn-primary" onclick="window.print()">🖨 Drucken / PDF</button>
+      <button class="btn btn-ghost" id="copy-btn" onclick="copyFinalText()">📋 Kopieren</button>
+      <button class="btn btn-ghost" onclick="goReview()">← Bearbeiten</button>
+      <button class="btn btn-ghost" onclick="startNew()">+ Neuer Text</button>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════
+// EVENTS & NAVIGATION
+// ═══════════════════════════════════════
+function attachEvents(){
+  const topicEl = document.getElementById('inp-topic');
+  if(topicEl) topicEl.addEventListener('input', e=>{
+    state.topic = e.target.value;
+    const btn = document.querySelector('.btn-primary');
+    const can = state.textType && state.level && state.topic.trim();
+    if(btn){ btn.disabled = !can; }
+  });
+  scrollChat();
+}
+
+function setType(id){ state.textType = id; render(); }
+function setCat(id){ state.selectedCat = id; state.textType = null; render(); }
+function setLevel(id){ state.level = id; render(); }
+
+function startCoach(){
+  const topicInp = document.getElementById('inp-topic');
+  if(topicInp) state.topic = topicInp.value;
+  if(!state.topic.trim()){alert('Bitte ein Thema eingeben!');return;}
+  if(!state.textType){alert('Bitte eine Textform wählen!');return;}
+  if(!state.level){alert('Bitte ein Level wählen!');return;}
+  state.screen = 'brainstorm';
+  state.phaseChats.brainstorm = [];
+  render();
+  // Initial coach message
+  triggerCoachIntro('brainstorm');
+}
+
+function goSetup(){ state.screen = 'setup'; render(); }
+function goBrainstorm(){ state.screen = 'brainstorm'; render(); }
+function goStructure(){
+  state.screen = 'structure';
+  render();
+  if(state.phaseChats.structure.length === 0) triggerCoachIntro('structure');
+}
+function goWrite(){
+  state.screen = 'write';
+  render();
+  if(state.phaseChats.write.length === 0) triggerCoachIntro('write');
+}
+function goReview(){
+  state.screen = 'review';
+  render();
+  if(state.phaseChats.review.length === 0) triggerCoachIntro('review');
+}
+function goFinal(){ state.screen = 'final'; render(); window.scrollTo(0,0); }
+function startNew(){
+  state.screen='setup'; state.textType=null; state.level=null; state.topic='';
+  state.selectedCat='sachtext';
+  state.ideas=[]; state.structureTexts={}; state.draftText=''; state.finalText='';
+  state.phaseChats={brainstorm:[],structure:[],write:[],review:[]};
+  state.research=null;
+  render();
+}
+
+function addIdea(){
+  const inp = document.getElementById('idea-input');
+  if(!inp || !inp.value.trim()) return;
+  state.ideas.push(inp.value.trim());
+  inp.value = '';
+  render();
+}
+function removeIdea(i){ state.ideas.splice(i,1); render(); }
+function updateStruct(i, val){ state.structureTexts[i] = val; }
+
+function copyFinalText(){
+  navigator.clipboard.writeText(state.topic + '\n\n' + state.draftText);
+  const btn = document.getElementById('copy-btn');
+  if(btn){ btn.textContent='✓ Kopiert!'; setTimeout(()=>{btn.textContent='📋 Kopieren';},2000); }
+}
+
+function countWords(t){ return t ? t.trim().split(/\s+/).filter(w=>w).length : 0; }
+
+function updateWordCount(){
+  const l = getLevel();
+  if(!l) return;
+  const wc = countWords(state.draftText);
+  const wcEl = document.getElementById('wc-display');
+  const stEl = document.getElementById('wc-status');
+  const btn = document.querySelector('.btn-primary[onclick*="goReview"]');
+  if(wcEl) wcEl.textContent = wc + ' Wörter (Ziel: ca. ' + l.targetWords + ')';
+  if(stEl){ stEl.textContent = wc>=l.minWords ? '✓ Mindestlänge erreicht' : 'Schreib weiter…'; stEl.style.color = wc>=l.minWords ? 'var(--g1)' : 'var(--muted)'; }
+  if(btn) btn.disabled = wc < l.minWords;
+}
+function esc(t){ if(!t) return ''; const d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
+
+function scrollChat(){
+  const el = document.getElementById('chat-area');
+  if(el) setTimeout(()=>{ el.scrollTop = el.scrollHeight; }, 50);
+}
+
+function clearChat(phase){
+  state.phaseChats[phase] = [];
+  const corrPanel = document.getElementById('corrections-panel');
+  if(corrPanel) corrPanel.className = 'corrections';
+  render();
+}
+
+// ═══════════════════════════════════════
+// AI COACH
+// ═══════════════════════════════════════
+function buildSystemPrompt(phase){
+  const t = getType();
+  const l = getLevel();
+  return `Du bist ein Schreibcoach für Schweizer Sekundarschüler.
+
+Textform: ${t.name} (${t.desc})
+Thema des Schülers: "${state.topic}"
+Level: ${l.name} — ${l.desc}
+Aktuelle Phase: ${phase}
+
+Stil-Anweisung für dieses Level:
+${l.coachStyle}
+
+Ideen des Schülers: ${state.ideas.join(', ') || 'noch keine'}
+${state.research ? 'Recherche zum Thema:\n' + state.research.replace(/<br>/g,'\n') : ''}
+Struktur: ${t.structure.map((s,i)=>s+': '+(state.structureTexts[i]||'(leer)')).join(' | ')}
+${state.draftText ? 'Aktueller Text ('+countWords(state.draftText)+' Wörter):\n"'+state.draftText+'"' : 'Noch kein Text geschrieben.'}
+
+WICHTIGE REGELN:
+- Antworte IMMER auf Deutsch (Schweizer Hochdeutsch)
+- Gib KEINE fertigen Texte — stelle Fragen die zum Denken anregen
+- DENKE IMMER MIT: Verstehe zuerst was der Schüler SAGEN WILL. Dann prüfe ob die Wörter zur Absicht passen.
+- Achte auf SINN-FEHLER: Wörter die richtig geschrieben aber falsch eingesetzt sind (z.B. "für" statt "vor", falscher Fall, falsche Präposition)
+- Wenn du einen Fehler bemerkst: Erkläre kurz WARUM es falsch ist, damit der Schüler es versteht
+- Achte auch auf SATZZEICHEN: Fehlende Punkte, Kommas, Fragezeichen, Grossschreibung nach Punkt
+- Maximal ${l.maxCoach} Sätze pro Antwort
+- Stelle immer nur EINE Frage am Ende
+- Sei ermutigend aber ehrlich
+- Kein Markdown, keine Sternchen, kein Fettdruck
+- Keine Emojis ausser am Anfang der Nachricht (max 1)`;
+}
+
+function triggerCoachIntro(phase){
+  const t = getType();
+  const l = getLevel();
+  const intros = {
+    brainstorm: `Lass uns Ideen sammeln zum Thema "${state.topic}". Was fällt dir als Erstes ein?`,
+    structure: `Du hast tolle Ideen! Jetzt ordnen wir sie. Schau dir die Abschnitte an — welche Idee passt wohin?`,
+    write: `Jetzt wird geschrieben! Fang einfach an — der erste Satz muss nicht perfekt sein. Worüber willst du zuerst schreiben?`,
+    review: `Dein Text steht — klick auf "Komplett-Analyse" und ich schaue ihn mir genau an.`
+  };
+  const msg = intros[phase] || 'Wie kann ich dir helfen?';
+  state.phaseChats[phase].push({role:'coach', text:msg, html:msg});
+  render();
+}
+
+async function callAI(sysPrompt, userMsg, onChunk, onDone, maxTok, retries){
+  if(!apiKey){ onDone('(Kein API-Key — im Lehrperson-Modus eingeben)'); return; }
+  retries = retries || 0;
+  aiThinking = true;
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-direct-browser-access':'true'
+      },
+      body: JSON.stringify({
+        model:'claude-sonnet-4-6',
+        max_tokens: maxTok || 400,
+        system: sysPrompt,
+        messages:[{role:'user', content: userMsg}]
+      })
+    });
+    if(!res.ok){
+      const err = await res.json().catch(()=>({}));
+      const msg = err?.error?.message || '';
+      if((res.status===429 || msg.includes('rate limit')) && retries < 2){
+        const wait = retries===0 ? 15 : 30;
+        for(let i=wait;i>0;i--){
+          onChunk(`Kurze Pause — nächster Versuch in ${i}s…`);
+          await new Promise(r=>setTimeout(r,1000));
+        }
+        aiThinking = false;
+        return callAI(sysPrompt, userMsg, onChunk, onDone, maxTok, retries+1);
+      }
+      throw new Error(msg || 'API-Fehler '+res.status);
+    }
+    const data = await res.json();
+    let full = data.content?.map(b=>b.text||'').join('') || '';
+    // Clean markdown
+    full = full.replace(/\*\*/g,'').replace(/\*/g,'').replace(/^#+\s*/gm,'');
+    onChunk(full);
+    onDone(full);
+  } catch(e){
+    const errText = e.message || 'Verbindungsfehler';
+    onChunk('Fehler: ' + errText);
+    onDone('Fehler: ' + errText);
+  }
+  aiThinking = false;
+}
+
+function sendChat(phase){
+  const inp = document.getElementById('coach-input');
+  if(!inp || !inp.value.trim() || aiThinking) return;
+  // Sync textarea text
+  const ta = document.getElementById('write-ta') || document.getElementById('review-ta');
+  if(ta) state.draftText = ta.value;
+  const msg = inp.value.trim();
+  inp.value = '';
+
+  state.phaseChats[phase].push({role:'user', text:msg});
+
+  const aiId = 'ai-' + Date.now();
+  state.phaseChats[phase].push({role:'coach', text:'…', html:`<span class="ai-cursor"></span>`, _id:aiId});
+  render();
+
+  const sys = buildSystemPrompt(phase);
+  // Include recent chat context
+  const recent = state.phaseChats[phase].slice(-8).filter(m=>m.role==='user').map(m=>m.text).join('\n');
+  const contextMsg = `Bisheriger Chat-Kontext:\n${recent}\n\nAktuelle Nachricht des Schülers: ${msg}`;
+
+  callAI(sys, contextMsg,
+    (partial) => {
+      const entry = state.phaseChats[phase].find(m=>m._id===aiId);
+      if(entry){ entry.html = partial; entry.text = partial; }
+      render();
+    },
+    (final) => {
+      const entry = state.phaseChats[phase].find(m=>m._id===aiId);
+      if(entry){ entry.html = final; entry.text = final; delete entry._id; }
+      render();
+    }
+  );
+}
+
+function requestReview(type){
+  if(aiThinking) return;
+  const phase = 'review';
+  const labels = {full:'Komplett-Analyse', spell:'Rechtschreibprüfung', style:'Stil-Verbesserung', shorten:'Text kürzen'};
+  // Clear old results, keep only user messages
+  state.phaseChats[phase] = state.phaseChats[phase].filter(m => m.role === 'user').slice(-3);
+  state.phaseChats[phase].push({role:'system', text:labels[type]+' gestartet…', html:labels[type]+' gestartet…'});
+
+  const aiId = 'ai-' + Date.now();
+  state.phaseChats[phase].push({role:'coach', text:'…', html:`<span class="ai-cursor"></span>`, _id:aiId});
+  render();
+
+  const t = getType();
+  const l = getLevel();
+  const sys = buildSystemPrompt(phase);
+  const prompts = {
+    full: `Verstehe zuerst was der Schüler SAGEN WILL. Analysiere dann: 1) Stimmen die Wörter mit der Absicht überein? (Sinn-Fehler!) 2) Rechtschreibung/Grammatik 3) Stil 4) Aufbau. Beginne mit dem Positiven. Dann 2-3 konkrete Verbesserungen. Kein Markdown, keine Sternchen. Max 150 Wörter.`,
+    spell: `Verstehe zuerst was der Schüler SAGEN WILL. Dann prüfe: Passen die Wörter zur Absicht? Finde Rechtschreib-, Grammatik- und SINN-Fehler (richtige Wörter am falschen Ort, z.B. "für" statt "vor"). Zeige: falsches Wort → richtiges Wort (max 5). Erkläre kurz warum.`,
+    style: `Analysiere den Stil. Wo kann der Schüler treffendere Wörter verwenden? Wo sind Wiederholungen? Gib 2-3 konkrete Alternativen. Maximal 100 Wörter.`,
+    shorten: `Der Text hat ${countWords(state.draftText)} Wörter. Zeige dem Schüler, welche Stellen gekürzt werden können. Nenne überflüssige Wörter oder Wiederholungen. Maximal 100 Wörter.`
+  };
+
+  callAI(sys, prompts[type],
+    (partial) => {
+      const entry = state.phaseChats[phase].find(m=>m._id===aiId);
+      if(entry){ entry.html = partial; entry.text = partial; }
+      render();
+    },
+    (final) => {
+      const entry = state.phaseChats[phase].find(m=>m._id===aiId);
+      if(entry){ entry.html = final; entry.text = final; delete entry._id; }
+      render();
+    },
+    800
+  );
+}
+
+// ═══════════════════════════════════════
+// INLINE CORRECTIONS
+// ═══════════════════════════════════════
+let pendingCorrections = [];
+
+function showCorrections(corrs){
+  pendingCorrections = corrs;
+  const panel = document.getElementById('corrections-panel');
+  if(!panel || !corrs || corrs.length === 0) return;
+  panel.className = 'corrections visible';
+  panel.innerHTML = `
+    <div class="corrections-title">✏️ Fehler gefunden — korrigiere sie oben im Text!</div>
+    ${corrs.map((c,i)=>`
+      <div class="corr-item" style="cursor:default;">
+        <span class="corr-wrong">${esc(c[0])}</span>
+        <span class="corr-arrow">→</span>
+        <span class="corr-right">${esc(c[1])}</span>
+      </div>`).join('')}
+    <div class="corrections-hint">Finde die Fehler oben in deinem Text und korrigiere sie selbst!</div>`;
+  panel.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function applyCorrection(){}
+
+// ═══════════════════════════════════════
+// LOCAL LIVE TEXT CHECK (no API)
+// ═══════════════════════════════════════
+let liveCheckTimer = null;
+let lastAutoCoach = 0;
+
+function updateLiveCheck(){
+  clearTimeout(liveCheckTimer);
+  liveCheckTimer = setTimeout(()=>{
+    const el = document.getElementById('live-check');
+    if(el) el.innerHTML = renderLiveCheckInner(state.draftText);
+    // Auto-coach on issues (max every 60s)
+    if(Date.now() - lastAutoCoach > 60000 && apiKey){
+      const issues = stilCheck(state.draftText);
+      if(issues.length >= 3 && countWords(state.draftText) >= 30){
+        lastAutoCoach = Date.now();
+        autoCoachHint(issues);
+      }
+    }
+  }, 800);
+}
+
+function stilCheck(text){
+  if(!text || text.length < 20) return [];
+  const issues = [];
+  const sentences = text.split(/[.!?]+/).filter(s=>s.trim());
+  const words = text.toLowerCase().split(/\s+/).filter(w=>w.length>1);
+  
+  // Wiederholte Satzanfänge
+  const starts = sentences.map(s=>s.trim().split(/\s/)[0]?.toLowerCase()).filter(Boolean);
+  const startCounts = {};
+  starts.forEach(s=>{ startCounts[s]=(startCounts[s]||0)+1; });
+  Object.entries(startCounts).forEach(([w,c])=>{
+    if(c >= 3) issues.push({type:'style', msg:`"${w}" kommt ${c}x als Satzanfang vor`, fix:'Variiere deine Satzanfänge.'});
+  });
+
+  // "und dann" zu oft
+  const undDann = (text.match(/und dann/gi)||[]).length;
+  if(undDann >= 2) issues.push({type:'style', msg:`"und dann" kommt ${undDann}x vor`, fix:'Ersetze durch: danach, anschliessend, plötzlich, daraufhin.'});
+
+  // Sehr lange Sätze
+  sentences.forEach(s=>{
+    const wc = s.trim().split(/\s+/).length;
+    if(wc > 30) issues.push({type:'style', msg:'Sehr langer Satz ('+wc+' Wörter)', fix:'Teile den Satz in 2 kürzere auf.'});
+  });
+
+  // Wort-Wiederholungen (häufigstes Wort ausser Stoppwörter)
+  const stopWords = new Set(['der','die','das','und','ich','ein','eine','ist','war','hat','mit','den','dem','von','zu','auf','in','es','sie','er','nicht','als','auch','noch','aber','dass','sich','im','an','wie','so','am','für','oder','nur','wenn','dann','man','bei','nach','über','aus','um','doch','schon','sehr','sein','kann','mir','mich','mein','meine','meinem','meinen']);
+  const wordCounts = {};
+  words.forEach(w=>{ if(!stopWords.has(w) && w.length>3) wordCounts[w]=(wordCounts[w]||0)+1; });
+  Object.entries(wordCounts).sort((a,b)=>b[1]-a[1]).slice(0,2).forEach(([w,c])=>{
+    if(c >= 4) issues.push({type:'style', msg:`"${w}" wird ${c}x wiederholt`, fix:'Verwende Synonyme oder formuliere um.'});
+  });
+
+  // Passive Konstruktionen
+  const passiv = (text.match(/wird\s+\w+t|wurde\s+\w+t|worden|werden\s+\w+t/gi)||[]).length;
+  if(passiv >= 3) issues.push({type:'style', msg:`${passiv} Passiv-Konstruktionen`, fix:'Schreibe aktiver: Wer tut was?'});
+
+  // Satzzeichen
+  const trimmed = text.trim();
+  if(trimmed.length > 15 && !trimmed.match(/[.!?…]$/)) issues.push({type:'error', msg:'Kein Satzzeichen am Ende', fix:'Setze einen Punkt, ein Ausrufezeichen oder Fragezeichen.'});
+  
+  const kommaMissing = (text.match(/\s(dass|weil|wenn|obwohl|damit|als|während)\s/gi)||[]).length;
+  const kommaPresent = (text.match(/,\s*(dass|weil|wenn|obwohl|damit|als|während)\s/gi)||[]).length;
+  if(kommaMissing > 0 && kommaPresent === 0) issues.push({type:'error', msg:'Komma vor Nebensatz fehlt vermutlich', fix:'Vor "dass", "weil", "wenn", "obwohl" kommt ein Komma.'});
+
+  // Grossschreibung nach Punkt
+  const afterDot = text.match(/\.\s+[a-zäöü]/g);
+  if(afterDot && afterDot.length > 0) issues.push({type:'error', msg:'Kleinschreibung nach Punkt', fix:'Nach einem Punkt schreibt man gross.'});
+
+  return issues;
+}
+
+function renderLiveCheck(text){
+  if(!text || countWords(text) < 3) return '';
+  return `<div id="live-check">${renderLiveCheckInner(text)}</div>`;
+}
+
+function renderLiveCheckInner(text){
+  if(!text || countWords(text) < 3) return '';
+  const issues = stilCheck(text);
+  const sentences = text.split(/[.!?]+/).filter(s=>s.trim());
+  const avgLen = sentences.length ? Math.round(sentences.reduce((a,s)=>a+s.trim().split(/\s+/).length,0)/sentences.length) : 0;
+
+  let chips = `<div class="check-bar">
+    <div class="check-chip ${sentences.length>0?'ok':'warn'}">${sentences.length} Sätze</div>
+    <div class="check-chip ${avgLen<=18?'ok':avgLen<=25?'warn':'err'}">Ø ${avgLen} Wörter/Satz</div>
+    ${issues.length===0 ? '<div class="check-chip ok">✓ Stil OK</div>' : 
+      `<div class="check-chip ${issues.length<=2?'warn':'err'}">${issues.length} Hinweise</div>`}
+  </div>`;
+
+  if(issues.length > 0){
+    chips += `<div class="check-panel">
+      <div class="check-title">✏️ Stil-Hinweise</div>
+      ${issues.slice(0,4).map(i=>`
+        <div class="check-item ${i.type}">
+          ${i.msg} → <span class="check-fix">${i.fix}</span>
+        </div>`).join('')}
+    </div>`;
+  }
+  return chips;
+}
+
+function autoCoachHint(issues){
+  const phase = 'write';
+  const l = getLevel();
+  const topIssue = issues[0];
+  const sys = buildSystemPrompt(phase);
+  const msg = `Der Schüler hat folgendes Stil-Problem im Text: "${topIssue.msg}". ${topIssue.fix}
+Gib einen kurzen, ermutigenden Tipp dazu (max ${l.maxCoach} Sätze). Nicht schimpfen — nur helfen.`;
+
+  const aiId = 'auto-' + Date.now();
+  state.phaseChats[phase].push({role:'coach', text:'…', html:`💡 <span class="ai-cursor"></span>`, _id:aiId});
+  render();
+
+  callAI(sys, msg,
+    (partial) => { const e=state.phaseChats[phase].find(m=>m._id===aiId); if(e){e.html='💡 '+partial;} render(); },
+    (final)   => { const e=state.phaseChats[phase].find(m=>m._id===aiId); if(e){e.html='💡 '+final; e.text=final; delete e._id;} render(); }
+  );
+}
+
+// ═══════════════════════════════════════
+// AI TEXT CHECK (API-powered)
+// ═══════════════════════════════════════
+function aiTextCheck(type){
+  if(aiThinking || !apiKey) return;
+  const phase = 'write';
+  const t = getType();
+  const l = getLevel();
+  // Read directly from textarea as fallback
+  const ta = document.getElementById('write-ta');
+  if(ta) state.draftText = ta.value;
+  const text = state.draftText;
+  if(!text || countWords(text) < 3) return;
+
+  const labels = {full:'Komplett-Check', spell:'Rechtschreibprüfung', style:'Stil-Analyse', wortschatz:'Wortschatz-Vorschläge'};
+  // Clear previous check results — keep only user messages
+  state.phaseChats[phase] = state.phaseChats[phase].filter(m => m.role === 'user').slice(-3);
+  // Clear corrections panel
+  const corrPanel = document.getElementById('corrections-panel');
+  if(corrPanel) corrPanel.className = 'corrections';
+  
+  state.phaseChats[phase].push({role:'system', text:labels[type], html:'🔍 '+labels[type]+'…'});
+  const aiId = 'chk-' + Date.now();
+  state.phaseChats[phase].push({role:'coach', text:'…', html:`<span class="ai-cursor"></span>`, _id:aiId});
+  render();
+
+  const sys = buildSystemPrompt(phase);
+
+  // For spell check, ask for structured JSON output too
+  const spellExtra = (type === 'spell' || type === 'full') ? `
+
+WICHTIG: Gib am Ende deiner Antwort eine JSON-Zeile mit den Korrekturen im Format:
+KORREKTUREN:[[\"falsch\",\"richtig\"],[\"falsch2\",\"richtig2\"]]
+NUR das fehlerhafte Wort/Phrase korrigieren — NICHT den ganzen Satz umschreiben!
+Beispiel: Wenn der Satz lautet "Er stet for mir wi ein Stück vergangen Geschichte"
+Dann RICHTIG: [["stet","steht"],["for","vor"],["wi","wie"],["vergangen","vergangene"]]
+FALSCH wäre: [["Er stet for mir","Er steht da"]] ← das verändert den Sinn!
+Jede Korrektur enthält NUR das einzelne falsche Wort und das richtige Wort.` : '';
+
+  const prompts = {
+    full: `Du bist ein Sprach-Detektiv. Analysiere den Text in 3 Schritten:
+
+SCHRITT 1 — WAS WILL DER SCHÜLER SAGEN?
+Thema: "${state.topic}" (${t.name}). Beschreibe in 1 Satz, was der Schüler ausdrücken will.
+
+SCHRITT 2 — WO STIMMT DER TEXT NICHT MIT DER ABSICHT ÜBEREIN?
+Lies jeden Satz: Passt das geschriebene Wort zur Bedeutung?
+Achte besonders auf:
+- Sinn-Fehler: Wörter die richtig geschrieben aber falsch eingesetzt sind (z.B. "für" statt "vor", "mich" statt "mir")
+- Rechtschreibung und Grammatik
+- Fehlende Wörter
+- SATZZEICHEN: Fehlende Punkte, Kommas (vor "dass/weil/wenn/obwohl/als"), Fragezeichen, Grossschreibung nach Punkt
+
+SCHRITT 3 — STIL UND AUFBAU
+Wiederholungen, Satzanfänge, Ausdruck, Struktur.
+
+Zeige max 5 Korrekturen: falsches Wort → richtiges Wort
+Am Ende: 1 Satz Gesamtbewertung.
+Kein Markdown, keine Sternchen.${spellExtra}`,
+    spell: `Du bist ein Sprach-Detektiv. Deine Aufgabe: Verstehe was der Schüler SAGEN WILL und finde dann die Fehler.
+
+DEIN VORGEHEN — Schritt für Schritt:
+
+SCHRITT 1 — KONTEXT VERSTEHEN:
+Das Thema ist "${state.topic}" (${t.name}). Was beschreibt der Schüler? Was ist die Szene?
+
+SCHRITT 2 — ABSICHT ERKENNEN:
+Lies jeden Satz und frage: Was WILL der Schüler damit sagen? Welches Bild hat er im Kopf?
+Beispiel: "Er steht für mich wie ein Stück vergangene Geschichte"
+→ Der Schüler beschreibt einen Baum VOR seinem Fenster. Der Baum steht VOR ihm (räumlich). Er vergleicht ihn mit vergangener Geschichte.
+→ Also meint er: "Er steht VOR MIR wie ein Stück vergangene Geschichte"
+→ "für" ist falsch — gemeint ist "vor". "mich" ist falsch — nach "vor" kommt Dativ: "mir"
+
+SCHRITT 3 — FEHLER EINZELN BENENNEN:
+Zeige NUR das falsche Wort und das richtige. Nicht den ganzen Satz umschreiben!
+Format: falsches Wort → richtiges Wort
+
+Prüfe auf:
+- Rechtschreibfehler (stet → steht, wi → wie)
+- SINN-FEHLER: richtig geschriebene Wörter die im Kontext falsch sind (für → vor, mich → mir)
+- Grammatikfehler (vergangen → vergangene, Stuck → Stück)
+- Fehlende Wörter (wenn ein "wie" oder "ein" fehlt)
+- SATZZEICHEN: Fehlt ein Punkt am Satzende? Fehlt ein Komma (vor "dass", "weil", "wenn", "obwohl", "als", "wie", zwischen Aufzählungen)? Fehlt ein Fragezeichen? Grossschreibung nach Punkt?
+  Bei Satzzeichen-Fehlern: zeige das Wort VOR der fehlenden Stelle und die Korrektur MIT Satzzeichen.
+  Beispiel: "steht" → "steht." (Punkt fehlt), "Baum weil" → "Baum, weil" (Komma fehlt)
+
+Antworte ermutigend, kurz. Max 6 Korrekturen. Kein Markdown, keine Sternchen.${spellExtra}`,
+    style: `Analysiere den Stil für einen ${t.name}-Text (${l.name}):
+- Wiederholte Satzanfänge?
+- Zu einfache oder zu komplexe Sätze?
+- Passiv statt Aktiv?
+- Abwechslung in der Wortwahl?
+Gib max 4 konkrete Verbesserungen mit Beispielen aus dem Text. Kein Markdown.`,
+    wortschatz: `Finde im Text 4-6 Wörter die man durch treffendere ersetzen könnte.
+Level: ${l.name} — schlage passende Alternativen vor.
+Format: "Wort" → Alternativen: …
+${t.id==='erzaehlung'?'Besonders: Verben des Sagens (sagte→flüsterte,rief), Adjektive, Bewegungsverben':''}
+${t.id==='beschreibung'?'Besonders: Adjektive, Sinneseindrücke (sehen, hören, fühlen, riechen)':''}
+${t.id==='eroerterung'||t.id==='leserbrief'?'Besonders: Argumentationswörter, Übergänge, Verstärkungen':''}
+Kein Markdown, keine Sternchen.`
+  };
+
+  callAI(sys, `Thema des Textes: "${state.topic}" (${t.name})\n\nHier ist der Text des Schülers:\n\n"${text}"\n\n${prompts[type]}`,
+    (partial) => { const e=state.phaseChats[phase].find(m=>m._id===aiId); if(e) e.html=partial; render(); },
+    (final)   => { 
+      const e=state.phaseChats[phase].find(m=>m._id===aiId);
+      // Extract corrections JSON if present
+      let cleanText = final;
+      const corrMatch = final.match(/KORREKTUREN:\s*(\[\[.*?\]\])/);
+      if(corrMatch){
+        try {
+          const corrs = JSON.parse(corrMatch[1]);
+          showCorrections(corrs);
+          cleanText = final.replace(/KORREKTUREN:\s*\[\[.*?\]\]/, '').trim();
+        } catch(ex){}
+      }
+      if(e){e.html=cleanText; e.text=cleanText; delete e._id;} 
+      render();
+      // Restore corrections panel after render
+      if(corrMatch){
+        try{ showCorrections(JSON.parse(corrMatch[1])); }catch(ex){}
+      }
+      const chatEl=document.getElementById('chat-area'); if(chatEl) chatEl.scrollIntoView({behavior:'smooth',block:'center'});
+    },
+    600
+  );
+}
+
+// ═══════════════════════════════════════
+// LP MODE
+// ═══════════════════════════════════════
+const DEMO_PUPILS = [
+  {id:1,name:'Mikael',type:'erzaehlung',level:'kk',topic:'Die Nachtwanderung',phase:'write',words:45,lastActive:2},
+  {id:2,name:'Simone',type:'eroerterung',level:'a',topic:'Handyverbot an Schulen',phase:'review',words:185,lastActive:0},
+  {id:3,name:'Noah',type:'bericht',level:'kk',topic:'Schulausflug Europapark',phase:'brainstorm',words:0,lastActive:8},
+  {id:4,name:'Leandra',type:'beschreibung',level:'p',topic:'Das verlassene Haus',phase:'final',words:310,lastActive:1},
+];
+let demoLoaded = false;
+
+function switchMode(mode){
+  document.getElementById('tab-sus').classList.toggle('active', mode==='sus');
+  document.getElementById('tab-lp').classList.toggle('active', mode==='lp');
+  document.getElementById('sus-view').style.display = mode==='sus' ? '' : 'none';
+  document.getElementById('lp-view').style.display = mode==='lp' ? '' : 'none';
+  if(mode==='lp') renderLP();
+  if(mode==='sus') render();
+}
+
+function renderLP(){
+  const lp = document.getElementById('lp-app');
+  if(!lp) return;
+  const masked = apiKey ? 'sk-ant-...'+apiKey.slice(-4) : '';
+  const allPupils = [...state.pupils, ...(demoLoaded ? DEMO_PUPILS : [])];
+  const phases = ['brainstorm','structure','write','review','final'];
+  const phaseNames = {brainstorm:'Ideen',structure:'Struktur',write:'Schreiben',review:'Überarbeiten',final:'Fertig'};
+
+  lp.innerHTML = `
+  <div style="height:20px"></div>
+  <div class="lp-card">
+    <div class="lp-title">Lehrperson-Dashboard</div>
+    <div class="lp-sub">${allPupils.length} Schüler:innen — Echtzeit-Übersicht</div>
+
+    <div class="api-box">
+      <div class="api-label">KI-Coach API-Key</div>
+      <div class="api-row">
+        <input class="api-input" type="password" id="lp-api-key" placeholder="sk-ant-api03-…" value="${masked}">
+        <button class="api-save" onclick="saveKey()">Speichern</button>
+      </div>
+      <div class="api-status ${apiKey?'api-ok':'api-err'}" id="api-status">
+        ${apiKey ? '✓ Key aktiv — KI-Coach läuft' : 'Kein Key — KI-Coach deaktiviert'}
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <div class="sec-title" style="margin:0;border:none;padding:0;">Klasse</div>
+      <button class="demo-btn" onclick="demoLoaded=!demoLoaded;renderLP();">${demoLoaded?'Demo ausblenden':'Demo-Klasse laden'}</button>
+    </div>
+
+    ${allPupils.length === 0 ? `
+    <div style="text-align:center;padding:30px;color:var(--muted);">
+      <div style="font-size:32px;margin-bottom:8px;">📋</div>
+      <div>Noch keine Schüler:innen aktiv. Lade die Demo-Klasse.</div>
+    </div>` : `
+    <div class="pupil-grid">
+      ${allPupils.map(p=>{
+        const pi = phases.indexOf(p.phase);
+        const typeObj = TEXT_TYPES.find(t=>t.id===p.type);
+        const stuck = p.lastActive > 5;
+        return `
+        <div class="pupil-card" style="${stuck?'border-color:rgba(245,158,11,0.4);':''}">
+          <div class="pupil-name">${p.name}</div>
+          <div class="pupil-info">${typeObj?typeObj.icon+' ':''}${typeObj?typeObj.name:''} · ${p.topic}</div>
+          <div class="pupil-info">${p.words} Wörter · ${p.lastActive===0?'gerade aktiv':p.lastActive+' min inaktiv'}</div>
+          <div class="pupil-prog">
+            ${phases.map((_,i)=>`<div class="pupil-dot ${i<pi?'done':i===pi?'now':''}"></div>`).join('')}
+          </div>
+          <div style="margin-top:6px;font-size:10px;">
+            ${stuck ? '<span style="color:var(--g2);">⚠ Hängt bei '+phaseNames[p.phase]+'</span>' : 
+              p.phase==='final' ? '<span style="color:var(--g1);">✓ Fertig</span>' :
+              '<span style="color:var(--muted);">Phase: '+phaseNames[p.phase]+'</span>'}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`}
+  </div>`;
+}
+
+function saveKey(){
+  const inp = document.getElementById('lp-api-key');
+  if(!inp) return;
+  const val = inp.value.trim();
+  if(!val.startsWith('sk-ant-')){
+    document.getElementById('api-status').textContent = 'Kein gültiger Key (muss mit sk-ant- beginnen)';
+    document.getElementById('api-status').className = 'api-status api-err';
+    return;
+  }
+  apiKey = val;
+  try { localStorage.setItem('schreibcoach_api_key', val); } catch(e){}
+  document.getElementById('api-status').textContent = '✓ Key gespeichert & aktiv';
+  document.getElementById('api-status').className = 'api-status api-ok';
+}
+
+// ═══════════════════════════════════════
+// SATZSTARTER INSERT
+// ═══════════════════════════════════════
+function insertStarter(text){
+  const ta = document.getElementById('write-ta');
+  if(!ta) return;
+  const cur = ta.value;
+  const newVal = cur ? cur.trimEnd() + ' ' + text : text;
+  ta.value = newVal;
+  state.draftText = newVal;
+  ta.focus();
+  ta.setSelectionRange(newVal.length, newVal.length);
+  updateWordCount();
+  updateLiveCheck();
+}
+
+// ═══════════════════════════════════════
+// WEB RESEARCH
+// ═══════════════════════════════════════
+async function researchTopic(){
+  if(!apiKey || aiThinking) return;
+  const t = getType();
+  const l = getLevel();
+  aiThinking = true;
+
+  // Show loading in brainstorm chat
+  state.phaseChats.brainstorm.push({role:'system', text:'Recherche gestartet…', html:'🔍 Recherchiere zum Thema…'});
+  render();
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-direct-browser-access':'true'
+      },
+      body: JSON.stringify({
+        model:'claude-sonnet-4-6',
+        max_tokens: 600,
+        tools: [{ type: 'web_search_20250305', name: 'web_search' }],
+        system: `Recherchiere das Thema "${state.topic}" für einen Schweizer Sekundarschüler (${l.name}).
+Textform: ${t.name}. Finde Hintergrund-Infos, Fakten, Beispiele die beim Schreiben helfen.
+Antworte auf Deutsch, kurz und verständlich (max 150 Wörter). Kein Markdown, keine Sternchen.
+Formatiere als Fliesstext.`,
+        messages: [{role:'user', content: `Recherchiere zum Thema "${state.topic}" für eine/n ${t.name}.`}]
+      })
+    });
+    if(!res.ok){
+      const err = await res.json().catch(()=>({}));
+      throw new Error(err?.error?.message || 'API-Fehler');
+    }
+    const data = await res.json();
+    const textParts = data.content?.filter(b=>b.type==='text').map(b=>b.text) || [];
+    let result = textParts.join('\n').trim().replace(/\*\*/g,'').replace(/\*/g,'');
+    state.research = result.replace(/\n/g,'<br>');
+    state.phaseChats.brainstorm.push({role:'coach', text:result, html:'✅ Recherche abgeschlossen! Die Infos stehen oben im Recherche-Feld. Nutze sie für deine Ideen.'});
+  } catch(e){
+    state.phaseChats.brainstorm.push({role:'coach', text:'Recherche fehlgeschlagen', html:'⚠ Recherche fehlgeschlagen: ' + (e.message||'Verbindungsfehler') + '. Probiere es nochmal.'});
+  }
+  aiThinking = false;
+  render();
+}
+
+// ═══════════════════════════════════════
+// FINAL IMPROVE & CHAT
+// ═══════════════════════════════════════
+const finalChatHistory = [];
+
+function runFinalImprove(){
+  const btn = document.getElementById('final-btn');
+  const body = document.getElementById('final-ai-body');
+  if(!body || !apiKey) return;
+  if(btn) btn.disabled = true;
+
+  const t = getType();
+  const l = getLevel();
+  const text = state.draftText;
+  const krits = t.kriterien && t.kriterien[l.starterKey||l.id] || [];
+
+  body.innerHTML = '<div style="text-align:center;padding:12px;"><span class="ai-cursor"></span> Analysiere…</div>';
+
+  const sys = `Du bist ein Schreibcoach für Schweizer Sekundarschüler (${l.name}).
+Textform: ${t.name}, Thema: "${state.topic}"
+${state.research ? 'Recherche zum Thema:\n' + state.research.replace(/<br>/g,'\n') : ''}
+
+Bewertungskriterien für ${l.name}:
+${krits.map((k,i)=>(i+1)+'. '+k).join('\n')}
+
+Analysiere den Text und gib:
+1. VERSTEHEN: Was will der Schüler ausdrücken? (1 Satz)
+2. Feedback: Was ist gut? Was fehlt? Wo passen Wörter nicht zur Absicht? (kurz, ermutigend)
+3. Kriterien-Check: Welche Kriterien sind erfüllt, welche nicht?
+4. Verbesserte Version: Schreibe den Text verbessert (im Stil des Schülers, keine Sternchen/Markdown).
+   WICHTIG: Behalte die Absicht des Schülers bei! Korrigiere Fehler, aber ändere nicht den Sinn.
+   Markiere mit ---TEXT--- am Anfang und ---ENDE--- am Ende.
+
+Antworte auf Deutsch, kein Markdown, keine Sternchen. Max 400 Wörter.`;
+
+  callAI(sys, `Hier ist der Text:\n\n${text}\n\nAnalysiere und verbessere ihn.`,
+    (partial) => { body.innerHTML = formatFinalAI(partial, true); },
+    (final)   => { body.innerHTML = formatFinalAI(final, false); if(btn) btn.disabled = false; },
+    1200
+  );
+}
+
+function formatFinalAI(text, streaming){
+  const textStart = text.indexOf('---TEXT---');
+  const textEnd = text.indexOf('---ENDE---');
+  let analysis = text;
+  let improved = '';
+  if(textStart > -1){
+    analysis = text.substring(0, textStart).trim();
+    improved = text.substring(textStart + 9, textEnd > -1 ? textEnd : undefined).trim();
+    improved = improved.replace(/\*\*/g,'').replace(/\*/g,'');
+  }
+  analysis = analysis.replace(/\*\*/g,'').replace(/\*/g,'');
+  let html = `<div style="line-height:1.7;margin-bottom:12px;">${analysis.replace(/\n/g,'<br>')}</div>`;
+  if(improved){
+    html += `<div style="background:#fff;border-radius:14px;padding:24px;color:#2a3450;font-size:13px;line-height:1.8;margin-top:12px;">
+      ${improved.replace(/\n\s*\n/g,'</p><p>').replace(/\n/g,' ')}</div>`;
+    if(!streaming){
+      html += `<button class="btn btn-ghost" style="margin-top:8px;width:100%;" onclick="copyImprovedText()">📋 Verbesserte Version kopieren</button>`;
+    }
+  }
+  if(streaming) html += '<span class="ai-cursor"></span>';
+  return html;
+}
+
+function copyImprovedText(){
+  const el = document.querySelector('#final-ai-body div[style*="background:#fff"]');
+  if(!el) return;
+  navigator.clipboard.writeText(el.innerText).then(()=>{
+    const btns = document.querySelectorAll('#final-ai-body .btn-ghost');
+    btns.forEach(b=>{ b.textContent='✓ Kopiert!'; setTimeout(()=>{b.textContent='📋 Verbesserte Version kopieren';},2000); });
+  });
+}
+
+function sendFinalChat(){
+  const inp = document.getElementById('final-chat-input');
+  if(!inp || !inp.value.trim() || aiThinking) return;
+  const msg = inp.value.trim();
+  inp.value = '';
+
+  const chatEl = document.getElementById('final-chat');
+  if(!chatEl) return;
+
+  finalChatHistory.push({role:'user', text:msg});
+  chatEl.innerHTML += `<div class="chat-msg user">${esc(msg)}</div>`;
+
+  const aiId = 'fc-' + Date.now();
+  chatEl.innerHTML += `<div class="chat-msg coach" id="${aiId}"><span class="ai-cursor"></span></div>`;
+  chatEl.scrollTop = chatEl.scrollHeight;
+
+  const t = getType();
+  const l = getLevel();
+  const sys = `Du bist ein Schreibcoach für Schweizer Sekundarschüler (${l.name}).
+Textform: ${t.name}, Thema: "${state.topic}"
+Der Schüler hat diesen Text geschrieben:\n"${state.draftText}"\n
+${l.coachStyle}
+Antworte auf die Frage des Schülers. Kein Markdown, keine Sternchen.`;
+
+  callAI(sys, msg,
+    (partial) => { const el=document.getElementById(aiId); if(el) el.innerHTML = partial + '<span class="ai-cursor"></span>'; chatEl.scrollTop=chatEl.scrollHeight; },
+    (final)   => { const el=document.getElementById(aiId); if(el) el.innerHTML = final; chatEl.scrollTop=chatEl.scrollHeight; }
+  );
+}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+try {
+  render();
+} catch(e){
+  document.getElementById('app').innerHTML = '<div style="padding:40px;color:#ff6666;font-size:16px;">Fehler beim Laden: ' + e.message + '</div>';
+  console.error('SchreibCoach init error:', e);
+}
+</script>
+</body>
+</html>
